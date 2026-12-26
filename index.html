@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="my" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>မင်္ဂလာဧည့်ခံပွဲဖိတ်ကြားလွှာ | မောင်ကျော်ဇင်သက် &amp; မအင်ကြင်းထွဋ်</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pyidaungsu fallback, Noto Sans Myanmar, Cormorant Garamond, Great Vibes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --emerald-deep: #062118;
+      --emerald-mid: #0c3528;
+      --emerald-soft: #134a38;
+      --gold-light: #f6e6b8;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7422;
+      --ivory: #fdfbf7;
+      --ivory-soft: #f5efe3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Pyidaungsu", "Noto Sans Myanmar", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 28%, rgba(212, 175, 55, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 80%, rgba(19, 74, 56, 0.45), transparent 55%),
+        linear-gradient(160deg, #041711 0%, #07261c 45%, #0a2e22 100%);
+      color: var(--ivory);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-royal {
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    .font-script {
+      font-family: "Great Vibes", cursive;
+    }
+
+    /* Ambient Falling Canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Opening Curtain Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #splashScreen.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.5%;
+      background:
+        radial-gradient(circle at center, rgba(212, 175, 55, 0.16), transparent 70%),
+        linear-gradient(135deg, #062118 0%, #0b3326 55%, #051b14 100%);
+      border-bottom: 3px solid var(--gold-main);
+      transition: transform 1.25s cubic-bezier(0.77, 0, 0.175, 1);
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .curtain-right {
+      right: 0;
+      border-left: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    #splashScreen.opening .curtain-left {
+      transform: translateX(-100%);
+    }
+
+    #splashScreen.opening .curtain-right {
+      transform: translateX(100%);
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 24px;
+      max-width: 92vw;
+      transition: transform 0.7s ease, opacity 0.6s ease;
+    }
+
+    #splashScreen.opening .splash-content {
+      transform: scale(1.08);
+      opacity: 0;
+    }
+
+    /* Wax Seal */
+    .wax-seal {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #f8e9b8 0%, #d4af37 45%, #8a6217 100%);
+      box-shadow:
+        0 0 0 6px rgba(212, 175, 55, 0.22),
+        0 0 38px rgba(212, 175, 55, 0.48),
+        inset 0 2px 8px rgba(255, 255, 255, 0.65),
+        inset 0 -6px 12px rgba(90, 60, 10, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: sealPulse 2.8s ease-in-out infinite;
+    }
+
+    .wax-seal::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(90, 60, 10, 0.55);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.22), 0 0 30px rgba(212, 175, 55, 0.42); }
+      50% { transform: scale(1.045); box-shadow: 0 0 0 12px rgba(212, 175, 55, 0.14), 0 0 52px rgba(212, 175, 55, 0.68); }
+    }
+
+    /* Royal Shimmer Gold Text */
+    .gold-text {
+      background: linear-gradient(90deg, #c9a13b 0%, #fff0c2 28%, #d4af37 52%, #f8e7b2 76%, #b88b28 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 5.5s linear infinite;
+    }
+
+    @keyframes textShimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* Glassmorphism + Animated Shimmer Border Card */
+    .royal-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(13, 53, 40, 0.82), rgba(6, 33, 24, 0.9));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 26px;
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 240, 194, 0.18);
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .royal-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      pointer-events: none;
+    }
+
+    .royal-card::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -120%;
+      width: 60%;
+      height: 220%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(246, 230, 184, 0.08) 45%,
+        rgba(246, 230, 184, 0.16) 50%,
+        transparent 55%
+      );
+      transform: rotate(18deg);
+      pointer-events: none;
+      animation: cardSheen 8s ease-in-out infinite;
+    }
+
+    @keyframes cardSheen {
+      0%, 70% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .royal-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(212, 175, 55, 0.62);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.48), 0 0 24px rgba(212, 175, 55, 0.14);
+    }
+
+    /* Corner Ornaments */
+    .corner-ornament {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(212, 175, 55, 0.65);
+      pointer-events: none;
+    }
+    .corner-tl { top: 14px; left: 14px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 8px; }
+    .corner-tr { top: 14px; right: 14px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 8px; }
+    .corner-bl { bottom: 14px; left: 14px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 8px; }
+    .corner-br { bottom: 14px; right: 14px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 8px; }
+
+    /* Decorative Divider */
+    .royal-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+    .royal-divider::before,
+    .royal-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-main), transparent);
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px) scale(0.98);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Glowing Buttons */
+    .btn-royal-gold {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f3dc98 0%, #d4af37 50%, #a57c24 100%);
+      color: #062118;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.34);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-royal-gold:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.5);
+    }
+
+    .btn-royal-outline {
+      background: rgba(6, 33, 24, 0.65);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold-main);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-royal-outline:hover {
+      background: rgba(212, 175, 55, 0.16);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.22);
+    }
+
+    /* Countdown Number Pulse */
+    .num-pop {
+      animation: numPop 0.38s ease;
+    }
+    @keyframes numPop {
+      0% { transform: scale(0.86); opacity: 0.5; }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Gallery Hover */
+    .gallery-thumb img {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-thumb:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Equalizer Bars for Ambient Toggle */
+    .eq-bar {
+      width: 3px;
+      background: var(--gold-light);
+      border-radius: 99px;
+      animation: eqBounce 1s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .paused .eq-bar {
+      animation-play-state: paused;
+      height: 5px !important;
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+  </style>
+</head>
+<body class="antialiased pb-28">
+
+  <!-- Ambient Falling Gold Dust & Jasmine Petals Canvas -->
+  <canvas id="ambientCanvas"></canvas>
+
+  <!-- Opening Wax-Seal Royal Curtain Splash Screen -->
+  <div id="splashScreen">
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+
+    <div class="splash-content">
+      <div class="wax-seal">
+        <span class="font-script text-4xl text-[#2d1d05] tracking-wider select-none">K &amp; I</span>
+      </div>
+
+      <p class="font-serif-royal uppercase tracking-[0.26em] text-xs sm:text-sm text-[#e8cf86] mb-2">
+        Royal Wedding Invitation
+      </p>
+
+      <h1 class="text-2xl sm:text-3xl font-bold gold-text leading-snug mb-3">
+        မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ
+      </h1>
+
+      <p class="text-sm sm:text-base text-[#f5efe3]/90 mb-1">
+        မောင်ကျော်ဇင်သက် &amp; မအင်ကြင်းထွဋ်
+      </p>
+      <p class="text-xs sm:text-sm text-[#d9c382] mb-7">
+        ၁၁ - ၁ - ၂၀၂၇ • တနင်္လာနေ့
+      </p>
+
+      <button
+        id="openInviteBtn"
+        class="btn-royal-gold inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer"
+      >
+        <span>✨ ဖိတ်စာဖွင့်ကြည့်ရန် ✨</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Ambient Sparkle / Music Visual Toggle -->
+  <button
+    id="ambientToggle"
+    title="Ambient Effect Toggle"
+    class="fixed top-4 right-4 z-40 w-11 h-11 rounded-full bg-[#062118]/85 border border-[#d4af37]/60 backdrop-blur-md flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer"
+  >
+    <div id="eqBars" class="flex items-end gap-[3px] h-5">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+  </button>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-2xl mx-auto px-3.5 sm:px-5 pt-7 space-y-7">
+
+    <!-- 1. Hero Invitation Section -->
+    <section id="hero" class="royal-card reveal px-5 py-10 sm:px-9 sm:py-12 text-center">
+      <span class="corner-ornament corner-tl"></span>
+      <span class="corner-ornament corner-tr"></span>
+      <span class="corner-ornament corner-bl"></span>
+      <span class="corner-ornament corner-br"></span>
+
+      <div class="inline-flex items-center gap-2 text-xs sm:text-sm tracking-wide text-[#f6e6b8] bg-[#d4af37]/15 border border-[#d4af37]/45 px-4 py-1.5 rounded-full mb-5 font-medium">
+        <span>✦</span>
+        <span>၁၁ - ၁ - ၂၀၂၇ • တနင်္လာနေ့</span>
+        <span>✦</span>
+      </div>
+
+      <p class="font-script text-3xl sm:text-4xl text-[#f6e6b8]/90 mb-1">
+        Together Forever
+      </p>
+
+      <h1 class="text-2xl sm:text-3xl font-bold gold-text leading-snug mb-4">
+        မင်္ဂလာဧည့်ခံပွဲဖိတ်ကြားလွှာ
+      </h1>
+
+      <div class="royal-divider my-5">
+        <span class="text-[#d4af37] text-base">❦</span>
+      </div>
+
+      <!-- Groom Side -->
+      <div class="mt-6 space-y-1.5">
+        <p class="text-xs sm:text-sm text-[#e8e1d3]/85 leading-relaxed">
+          ရန်ကုန်တိုင်းဒေသကြီး၊ ဗဟန်းမြို့နယ်၊ (၂)လမ်းနေ<br />
+          ဦးမြင့်ကျော် + ဒေါ်ရွှေရွှေမြ တို့၏သား<br />
+          ဦးရန်ပိုင်စိုး + ဒေါ်ကေဇင်သွယ် တို့၏မောင်<br />
+          မသံသာဆုထက် ၏ ဦးလေး
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold gold-text pt-2">
+          မောင်ကျော်ဇင်သက်
+        </h2>
+        <p class="font-serif-royal italic text-base sm:text-lg text-[#f6e6b8]/90 font-semibold">
+          (Final Year Math;)
+        </p>
+      </div>
+
+      <!-- Decorative Ampersand -->
+      <div class="my-5 flex items-center justify-center gap-3">
+        <span class="h-px w-10 bg-gradient-to-r from-transparent to-[#d4af37]"></span>
+        <span class="font-script text-4xl text-[#d4af37] leading-none">&amp;</span>
+        <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#d4af37]"></span>
+      </div>
+
+      <!-- Bride Side -->
+      <div class="space-y-1.5">
+        <p class="text-xs sm:text-sm text-[#e8e1d3]/85 leading-relaxed">
+          ရန်ကုန်တိုင်းဒေသကြီး၊ မြောက်ဒဂုံမြို့နယ်၊ (၄၈)ရပ်ကွက်<br />
+          ရှင်တရာလမ်းနေ (ဦးသိန်းအောင်) + ဒေါ်သန်းမြ တို့၏မြေး<br />
+          ဦးထွန်းမို + ဒေါ်ခင်မာဝေ တို့၏တူမ<br />
+          ဦးရာဇာထွန်း + ဒေါ်အိကေခိုင်၊ ဦးဇော်မျိုးခိုင် + ဒေါ်သဲသူရိန်ထွန်း တို့၏ညီမ<br />
+          (ဦးသန်းထွဋ်) + ဒေါ်ခင်မာဆွေ တို့၏တစ်ဦးတည်းသောသမီး
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold gold-text pt-2">
+          မအင်ကြင်းထွဋ်
+        </h2>
+        <p class="font-serif-royal italic text-base sm:text-lg text-[#f6e6b8]/90 font-semibold">
+          B.A (Myan;)
+        </p>
+      </div>
+
+      <!-- Invitation Message -->
+      <div class="mt-8 p-4 sm:p-5 rounded-2xl bg-[#041711]/65 border border-dashed border-[#d4af37]/45 text-sm sm:text-base text-[#fdfbf7] leading-relaxed">
+        တို့၏ <strong class="text-[#f6e6b8]">“မင်္ဂလာဧည့်ခံပွဲ”</strong> သို့ ကြွရောက်ချီးမြှင့်ပေးပါရန်
+        နှစ်ဖက်သောမိဘများနှင့် မင်္ဂလာမောင်နှံတို့မှ ခင်မင်ရင်းနှီးစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။
+      </div>
+    </section>
+
+    <!-- 2. Live Animated Countdown Timer -->
+    <section id="countdown" class="royal-card reveal px-5 py-8 sm:px-9 text-center">
+      <p class="font-serif-royal uppercase tracking-[0.2em] text-xs text-[#d4af37] mb-1">
+        Save The Date
+      </p>
+      <h2 class="text-xl sm:text-2xl font-bold gold-text mb-6">
+        မင်္ဂလာရက် စောင့်မျှော်ချိန်
+      </h2>
+
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="rounded-2xl bg-[#041711]/75 border border-[#d4af37]/40 py-3.5 px-1.5 shadow-inner">
+          <div id="days" class="font-serif-royal text-3xl sm:text-4xl font-bold text-[#f6e6b8] leading-none">00</div>
+          <div class="text-xs sm:text-sm text-[#e8e1d3]/80 mt-2">ရက်</div>
+        </div>
+        <div class="rounded-2xl bg-[#041711]/75 border border-[#d4af37]/40 py-3.5 px-1.5 shadow-inner">
+          <div id="hours" class="font-serif-royal text-3xl sm:text-4xl font-bold text-[#f6e6b8] leading-none">00</div>
+          <div class="text-xs sm:text-sm text-[#e8e1d3]/80 mt-2">နာရီ</div>
+        </div>
+        <div class="rounded-2xl bg-[#041711]/75 border border-[#d4af37]/40 py-3.5 px-1.5 shadow-inner">
+          <div id="minutes" class="font-serif-royal text-3xl sm:text-4xl font-bold text-[#f6e6b8] leading-none">00</div>
+          <div class="text-xs sm:text-sm text-[#e8e1d3]/80 mt-2">မိနစ်</div>
+        </div>
+        <div class="rounded-2xl bg-[#041711]/75 border border-[#d4af37]/40 py-3.5 px-1.5 shadow-inner">
+          <div id="seconds" class="font-serif-royal text-3xl sm:text-4xl font-bold text-[#f6e6b8] leading-none">00</div>
+          <div class="text-xs sm:text-sm text-[#e8e1d3]/80 mt-2">စက္ကန့်</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Event Details & Directions -->
+    <section id="schedule" class="royal-card reveal px-5 py-9 sm:px-9 text-center">
+      <p class="font-serif-royal uppercase tracking-[0.2em] text-xs text-[#d4af37] mb-1">
+        Wedding Ceremony
+      </p>
+      <h2 class="text-xl sm:text-2xl font-bold gold-text mb-3">
+        မင်္ဂလာအစီအစဉ်
+      </h2>
+      <div class="royal-divider my-4">
+        <span class="text-[#d4af37] text-sm">❦</span>
+      </div>
+
+      <div class="text-left space-y-3.5 mt-6">
+        <div class="rounded-2xl bg-[#041711]/65 border border-[#d4af37]/25 border-l-4 border-l-[#d4af37] p-4">
+          <div class="text-xs sm:text-sm font-bold text-[#f6e6b8] mb-1">မင်္ဂလာနေ့ရက်</div>
+          <div class="text-sm sm:text-base text-[#fdfbf7] leading-relaxed">
+            ၁၃၈၈ ခုနှစ်၊ ပြာသိုလဆန်း (၄) ရက်၊ ၁၁ - ၁ - ၂၀၂၇ (တနင်္လာနေ့)
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#041711]/65 border border-[#d4af37]/25 border-l-4 border-l-[#d4af37] p-4">
+          <div class="text-xs sm:text-sm font-bold text-[#f6e6b8] mb-1">မင်္ဂလာအချိန်</div>
+          <div class="text-sm sm:text-base text-[#fdfbf7]">
+            နံနက် (၉:၃၀) နာရီ မှ (၁၁:၃၀) နာရီ အထိ
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#041711]/65 border border-[#d4af37]/25 border-l-4 border-l-[#d4af37] p-4">
+          <div class="text-xs sm:text-sm font-bold text-[#f6e6b8] mb-1">မင်္ဂလာနေရာ</div>
+          <div class="text-sm sm:text-base text-[#fdfbf7] leading-relaxed">
+            <strong class="text-[#f6e6b8]">“သုမင်္ဂလာရာမလယ်တီဝိပဿနာကျောင်းတိုက်”</strong>၊ ဘုရားလမ်း၊ (ဆ/က) ရပ်ကွက်၊ ကျိုက္ကဆံဘုရားအနီး၊ သင်္ဃန်းကျွန်းမြို့နယ်။
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#041711]/65 border border-[#d4af37]/25 border-l-4 border-l-[#d4af37] p-4">
+          <div class="text-xs sm:text-sm font-bold text-[#f6e6b8] mb-1.5">လမ်းညွှန် (YBS ကားလိုင်းများ)</div>
+          <div class="text-sm sm:text-base text-[#fdfbf7] leading-relaxed space-y-1.5">
+            <p>• ၁၄၊ ၂၇၊ ၆၀ ကားများစီး၍ <strong class="text-[#f6e6b8]">“ကျိုက္ကဆံဘုရား”</strong> မှတ်တိုင်ဆင်းပါ။</p>
+            <p>• ၁၁၁၊ ၇၊ ၁၂၊ ၈၊ ၁၁၃၊ ၉၆၊ ၁၁၂၊ ၁၃၊ ၂၄၊ ၈၄၊ ၉၂ ကားများစီး၍ <strong class="text-[#f6e6b8]">“ဘုရားလမ်း”</strong> မှတ်တိုင်ဆင်းပါ။</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Map & Calendar Action Buttons (No RSVP) -->
+      <div class="flex flex-col sm:flex-row justify-center gap-3 mt-7">
+        <a
+          href="https://maps.app.goo.gl/soSKAQKxQCtTexAB9?g_st=ac"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-royal-gold inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-bold"
+        >
+          <span>📍 Google Map ဖြင့် ကြည့်ရန်</span>
+        </a>
+        <a
+          id="calendarLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-royal-outline inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-semibold"
+        >
+          <span>📅 Calendar တွင် မှတ်သားရန်</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Interactive 9-Photo Memory Gallery -->
+    <section id="gallerySection" class="royal-card reveal px-5 py-9 sm:px-9 text-center">
+      <p class="font-serif-royal uppercase tracking-[0.2em] text-xs text-[#d4af37] mb-1">
+        Pre-Wedding Memories
+      </p>
+      <h2 class="text-xl sm:text-2xl font-bold gold-text mb-2">
+        အမှတ်တရ ဓာတ်ပုံများ
+      </h2>
+      <p class="text-xs sm:text-sm text-[#e8e1d3]/80 mb-6">
+        ဓာတ်ပုံကို နှိပ်၍ အကြီးချဲ့ကြည့်ရှုနိုင်ပါသည်
+      </p>
+
+      <!-- Auto-Playing Carousel Highlight -->
+      <div class="relative rounded-2xl overflow-hidden border border-[#d4af37]/45 bg-[#041711] aspect-[4/3] sm:aspect-[16/10] mb-5 shadow-xl">
+        <img
+          id="carouselImg"
+          src="https://placehold.co/900x600/0b3326/f6e6b8?text=Photo+1"
+          alt="Featured Memory"
+          class="w-full h-full object-cover transition-opacity duration-500 cursor-pointer"
+        />
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent pointer-events-none"></div>
+        <div id="carouselDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+      </div>
+
+      <!-- 3x3 Interactive Grid -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3" id="galleryGrid"></div>
+    </section>
+
+    <!-- Clean Footer (No RSVP) -->
+    <footer class="text-center text-xs sm:text-sm text-[#e8e1d3]/75 pt-2 pb-4 reveal">
+      <p class="font-script text-3xl text-[#f6e6b8] mb-1">Thank You</p>
+      <p>မောင်ကျော်ဇင်သက် &amp; မအင်ကြင်းထွဋ် • မင်္ဂလာဧည့်ခံပွဲ (၁၁-၁-၂၀၂၇)</p>
+    </footer>
+  </main>
+
+  <!-- Floating Bottom Quick-Nav Bar -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-full bg-[#051d15]/90 backdrop-blur-md border border-[#d4af37]/50 shadow-2xl flex items-center gap-1 sm:gap-2">
+    <a href="#hero" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#f6e6b8] hover:bg-[#d4af37]/20 transition-colors">ဖိတ်စာ</a>
+    <a href="#countdown" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#f6e6b8] hover:bg-[#d4af37]/20 transition-colors">အချိန်</a>
+    <a href="#schedule" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#f6e6b8] hover:bg-[#d4af37]/20 transition-colors">နေရာ</a>
+    <a href="#gallerySection" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#f6e6b8] hover:bg-[#d4af37]/20 transition-colors">ဓာတ်ပုံ</a>
+  </nav>
+
+  <!-- Lightbox Modal with Prev / Next Navigation -->
+  <div id="lightbox" class="fixed inset-0 bg-black/95 z-50 hidden items-center justify-center p-4">
+    <button
+      id="lightboxClose"
+      aria-label="Close"
+      class="absolute top-4 right-5 text-[#f6e6b8] text-4xl leading-none hover:text-white cursor-pointer"
+    >&times;</button>
+
+    <button
+      id="lightboxPrev"
+      aria-label="Previous"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 border border-[#d4af37]/50 text-[#f6e6b8] text-2xl flex items-center justify-center hover:bg-[#d4af37]/30 cursor-pointer"
+    >&#8249;</button>
+
+    <div class="text-center max-w-[90vw]">
+      <img
+        id="lightboxImg"
+        src=""
+        alt="Memory Full View"
+        class="max-w-[90vw] max-h-[80vh] rounded-2xl border border-[#d4af37]/40 shadow-2xl object-contain mx-auto"
+      />
+      <p id="lightboxCaption" class="text-sm text-[#f6e6b8] mt-3"></p>
+    </div>
+
+    <button
+      id="lightboxNext"
+      aria-label="Next"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 border border-[#d4af37]/50 text-[#f6e6b8] text-2xl flex items-center justify-center hover:bg-[#d4af37]/30 cursor-pointer"
+    >&#8250;</button>
+  </div>
+
+  <script>
+    // 1. Photo list (Replace URLs with photo1.jpg ... photo9.jpg when ready)
+    const photos = [
+      { src: "https://placehold.co/600x800/0d3b2c/f6e6b8?text=Photo+1", label: "အမှတ်တရ ဓာတ်ပုံ ၁" },
+      { src: "https://placehold.co/600x800/134a38/f6e6b8?text=Photo+2", label: "အမှတ်တရ ဓာတ်ပုံ ၂" },
+      { src: "https://placehold.co/600x800/092e22/f6e6b8?text=Photo+3", label: "အမှတ်တရ ဓာတ်ပုံ ၃" },
+      { src: "https://placehold.co/600x800/165440/f6e6b8?text=Photo+4", label: "အမှတ်တရ ဓာတ်ပုံ ၄" },
+      { src: "https://placehold.co/600x800/0b3326/f6e6b8?text=Photo+5", label: "အမှတ်တရ ဓာတ်ပုံ ၅" },
+      { src: "https://placehold.co/600x800/134a38/f6e6b8?text=Photo+6", label: "အမှတ်တရ ဓာတ်ပုံ ၆" },
+      { src: "https://placehold.co/600x800/092e22/f6e6b8?text=Photo+7", label: "အမှတ်တရ ဓာတ်ပုံ ၇" },
+      { src: "https://placehold.co/600x800/0d3b2c/f6e6b8?text=Photo+8", label: "အမှတ်တရ ဓာတ်ပုံ ၈" },
+      { src: "https://placehold.co/600x800/165440/f6e6b8?text=Photo+9", label: "အမှတ်တရ ဓာတ်ပုံ ၉" }
+    ];
+
+    // 2. Opening Curtain Splash Screen
+    const splashScreen = document.getElementById("splashScreen");
+    const openInviteBtn = document.getElementById("openInviteBtn");
+
+    openInviteBtn.addEventListener("click", () => {
+      splashScreen.classList.add("opening");
+      burstSparkles();
+      setTimeout(() => {
+        splashScreen.classList.add("opened");
+      }, 950);
+    });
+
+    // 3. Ambient Falling Gold Dust & Jasmine Petals Canvas
+    const canvas = document.getElementById("ambientCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let ambientActive = true;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function createParticle(isBurst = false) {
+      const isPetal = Math.random() > 0.55;
+      return {
+        x: isBurst ? canvas.width / 2 : Math.random() * canvas.width,
+        y: isBurst ? canvas.height / 2 : Math.random() * -canvas.height,
+        size: isPetal ? Math.random() * 5 + 4 : Math.random() * 2.5 + 1,
+        speedY: isBurst ? (Math.random() - 0.5) * 6 : Math.random() * 1.1 + 0.35,
+        speedX: isBurst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.6,
+        alpha: Math.random() * 0.55 + 0.25,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.03,
+        isPetal,
+        life: isBurst ? 90 : Infinity
+      };
+    }
+
+    for (let i = 0; i < 42; i++) {
+      const p = createParticle();
+      p.y = Math.random() * canvas.height;
+      particles.push(p);
+    }
+
+    function burstSparkles() {
+      for (let i = 0; i < 55; i++) {
+        particles.push(createParticle(true));
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (ambientActive) {
+        particles = particles.filter((p) => p.life > 0);
+        for (const p of particles) {
+          p.x += p.speedX;
+          p.y += p.speedY;
+          p.angle += p.spin;
+          if (p.life !== Infinity) p.life--;
+
+          if (p.life === Infinity && p.y > canvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.globalAlpha = p.life === Infinity ? p.alpha : (p.life / 90) * p.alpha;
+
+          if (p.isPetal) {
+            ctx.fillStyle = "#fdfbf7";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#f6e6b8";
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Ambient Toggle Button
+    const ambientToggle = document.getElementById("ambientToggle");
+    const eqBars = document.getElementById("eqBars");
+    ambientToggle.addEventListener("click", () => {
+      ambientActive = !ambientActive;
+      eqBars.classList.toggle("paused", !ambientActive);
+    });
+
+    // 4. Scroll Reveal with IntersectionObserver
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 5. Live Animated Countdown Timer (Jan 11, 2027 09:30 AM MMT)
+    const weddingDate = new Date("2027-01-11T09:30:00+06:30").getTime();
+    const prevValues = { days: "", hours: "", minutes: "", seconds: "" };
+
+    function setCountdownNum(id, val) {
+      const str = String(val).padStart(2, "0");
+      const el = document.getElementById(id);
+      if (prevValues[id] !== str) {
+        el.textContent = str;
+        el.classList.remove("num-pop");
+        void el.offsetWidth;
+        el.classList.add("num-pop");
+        prevValues[id] = str;
+      }
+    }
+
+    function updateCountdown() {
+      const distance = weddingDate - Date.now();
+      if (distance <= 0) {
+        ["days", "hours", "minutes", "seconds"].forEach((id) => setCountdownNum(id, 0));
+        return;
+      }
+      setCountdownNum("days", Math.floor(distance / (1000 * 60 * 60 * 24)));
+      setCountdownNum("hours", Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+      setCountdownNum("minutes", Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)));
+      setCountdownNum("seconds", Math.floor((distance % (1000 * 60)) / 1000));
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 6. Google Calendar Link (Jan 11, 2027 09:30 - 11:30 MMT => 03:00 - 05:00 UTC)
+    const calTitle = encodeURIComponent("မင်္ဂလာဧည့်ခံပွဲ - မောင်ကျော်ဇင်သက် နှင့် မအင်ကြင်းထွဋ်");
+    const calDetails = encodeURIComponent("မင်္ဂလာဧည့်ခံပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ဖိတ်ကြားအပ်ပါသည်။\nGoogle Map: https://maps.app.goo.gl/soSKAQKxQCtTexAB9?g_st=ac");
+    const calLocation = encodeURIComponent("သုမင်္ဂလာရာမလယ်တီဝိပဿနာကျောင်းတိုက်၊ ဘုရားလမ်း၊ (ဆ/က)ရပ်ကွက်၊ ကျိုက္ကဆံဘုရားအနီး၊ သင်္ဃန်းကျွန်းမြို့နယ်");
+    document.getElementById("calendarLink").href =
+      `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calTitle}&dates=20270111T030000Z/20270111T050000Z&details=${calDetails}&location=${calLocation}`;
+
+    // 7. Build Carousel & 3x3 Gallery
+    const carouselImg = document.getElementById("carouselImg");
+    const carouselDots = document.getElementById("carouselDots");
+    const galleryGrid = document.getElementById("galleryGrid");
+    let currentSlide = 0;
+
+    photos.forEach((photo, idx) => {
+      // Dot
+      const dot = document.createElement("button");
+      dot.className = "w-2 h-2 rounded-full transition-all cursor-pointer " + (idx === 0 ? "bg-[#f6e6b8] w-5" : "bg-white/40");
+      dot.addEventListener("click", () => showSlide(idx));
+      carouselDots.appendChild(dot);
+
+      // Grid Thumbnail
+      const item = document.createElement("div");
+      item.className = "gallery-thumb aspect-[3/4] rounded-xl overflow-hidden border border-[#d4af37]/35 bg-[#041711] cursor-pointer shadow-md";
+      item.innerHTML = `<img src="${photo.src}" alt="${photo.label}" loading="lazy" class="w-full h-full object-cover" />`;
+      item.addEventListener("click", () => openLightbox(idx));
+      galleryGrid.appendChild(item);
+    });
+
+    function showSlide(idx) {
+      currentSlide = (idx + photos.length) % photos.length;
+      carouselImg.style.opacity = "0.2";
+      setTimeout(() => {
+        carouselImg.src = photos[currentSlide].src;
+        carouselImg.style.opacity = "1";
+      }, 220);
+      [...carouselDots.children].forEach((dot, i) => {
+        dot.className = "h-2 rounded-full transition-all cursor-pointer " + (i === currentSlide ? "bg-[#f6e6b8] w-5" : "bg-white/40 w-2");
+      });
+    }
+
+    carouselImg.addEventListener("click", () => openLightbox(currentSlide));
+    setInterval(() => showSlide(currentSlide + 1), 3500);
+
+    // 8. Lightbox with Prev / Next / Keyboard support
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    let lightboxIndex = 0;
+
+    function openLightbox(idx) {
+      lightboxIndex = idx;
+      updateLightbox();
+      lightbox.classList.remove("hidden");
+      lightbox.classList.add("flex");
+    }
+
+    function updateLightbox() {
+      lightboxImg.src = photos[lightboxIndex].src;
+      lightboxCaption.textContent = `${photos[lightboxIndex].label} (${lightboxIndex + 1} / ${photos.length})`;
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add("hidden");
+      lightbox.classList.remove("flex");
+    }
+
+    document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+    document.getElementById("lightboxPrev").addEventListener("click", () => {
+      lightboxIndex = (lightboxIndex - 1 + photos.length) % photos.length;
+      updateLightbox();
+    });
+    document.getElementById("lightboxNext").addEventListener("click", () => {
+      lightboxIndex = (lightboxIndex + 1) % photos.length;
+      updateLightbox();
+    });
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("flex")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") {
+        lightboxIndex = (lightboxIndex - 1 + photos.length) % photos.length;
+        updateLightbox();
+      }
+      if (e.key === "ArrowRight") {
+        lightboxIndex = (lightboxIndex + 1) % photos.length;
+        updateLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
